@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkMaster 平台 V1.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f5f8fc;
+            color: #19191e;
+            line-height: 1.6;
+        }
+        
+        .background-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAERsFtptMsmlVnIN1ex3qrTeiDgRVDmmAACcikAAkcKqFW2KtTL2fddwToE.jpeg');
+            background-size: cover;
+            background-position: center;
+            filter: blur(5px);
+            z-index: -2;
+        }
+        
+        .color-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(20, 40, 70, 0.4);
+            z-index: -1;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #142846, #2d5a82);
+            padding: 1rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: 0;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1rem;
+        }
+        
+        nav ul li a {
+            color: #ffffff;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            display: block;
+            transition: background-color 0.3s ease;
+        }
+        
+        nav ul li a:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        nav ul li a.active {
+            background-color: rgba(45, 90, 130, 0.8);
+        }
+        
+        main {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        h1 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #142846;
+            margin-bottom: 1.5rem;
+        }
+        
+        h2 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #142846;
+            margin-bottom: 1rem;
+        }
+        
+        .date { 
+            font-size: 12px;
+            color: #3c4146;
+            margin-bottom: 1.5rem;
+        }
+        
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background-color: #e1e6eb;
+            padding: 1.5rem;
+            border: 1px solid #3c4146;
+        }
+        
+        .card h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: #142846;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background-color: #e1e6eb;
+            padding: 1rem;
+            border: 1px solid #3c4146;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #5a8278;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #3c4146;
+            margin-top: 0.5rem;
+        }
+        
+        .chart-container {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 1/1;
+            margin-bottom: 2rem;
+        }
+        
+        canvas {
+            background-color: #e1e6eb;
+            border: 1px solid #3c4146;
+        }
+        
+        .button {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background-color: #142846;
+            color: #ffffff;
+            text-decoration: none;
+            border: 1px solid #3c4146;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        
+        .button:hover {
+            background-color: #2d5a82;
+        }
+        
+        .button-primary {
+            background-color: #5a8278;
+        }
+        
+        .button-primary:hover {
+            background-color: #6a9288;
+        }
+        
+        .button-danger {
+            background-color: #a53c32;
+        }
+        
+        .button-danger:hover {
+            background-color: #b54c42;
+        }
+        
+        .float-button {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            background-color: #142846;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border: 1px solid #3c4146;
+            z-index: 1000;
+        }
+        
+        .float-button.left {
+            left: 2rem;
+            right: auto;
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        
+        .modal-content {
+            background-color: #f5f8fc;
+            padding: 2rem;
+            border: 1px solid #3c4146;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-content h3 {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #142846;
+            margin-bottom: 1rem;
+        }
+        
+        .modal-actions {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+        
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border: 1px solid #3c4146;
+        }
+        
+        th {
+            background-color: #e1e6eb;
+            font-weight: 500;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #e1e6eb;
+        }
+        
+        .status-online {
+            color: #5a8278;
+        }
+        
+        .status-offline {
+            color: #a53c32;
+        }
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        label {
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            padding: 0.5rem;
+            border: 1px solid #3c4146;
+            background-color: #f5f8fc;
+        }
+        
+        .icon {
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-overlay"></div>
+    <div class="color-overlay"></div>
+    
+    <header>
+        <div class="header-content">
+            <div class="logo">LinkMaster 平台 V1.0</div>
+            <nav>
+                <ul>
+                    <li><a href="#" data-page="home" class="active">首页</a></li>
+                    <li><a href="#" data-page="devices">设备总览</a></li>
+                    <li><a href="#" data-page="data">数据采集</a></li>
+                    <li><a href="#" data-page="network">网络监控</a></li>
+                    <li><a href="#" data-page="nodes">节点管理</a></li>
+                    <li><a href="#" data-page="logs">日志记录</a></li>
+                    <li><a href="#" data-page="export">数据导出</a></li>
+                    <li><a href="#" data-page="profile">个人中心</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main>
+        <!-- 首页 -->
+        <div class="page active" id="home">
+            <h1>首页</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value">128</div>
+                    <div class="stat-label">在线设备</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">156</div>
+                    <div class="stat-label">总设备数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">98.2%</div>
+                    <div class="stat-label">网络连通率</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">24.5K</div>
+                    <div class="stat-label">今日数据量</div>
+                </div>
+            </div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>常用功能</h3>
+                    <ul style="list-style: none; margin-top: 1rem;">
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">devices</span> <a href="#" data-page="devices" class="nav-link">设备管理</a></li>
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">data_array</span> <a href="#" data-page="data" class="nav-link">数据查看</a></li>
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">settings</span> <a href="#" data-page="nodes" class="nav-link">节点配置</a></li>
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">download</span> <a href="#" data-page="export" class="nav-link">数据导出</a></li>
+                    </ul>
+                    <button class="button button-primary" onclick="showModal('quickAccessModal')">快速访问</button>
+                </div>
+                
+                <div class="card">
+                    <h3>系统状态</h3>
+                    <div class="chart-container">
+                        <canvas id="systemStatusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>最近活动</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>事件</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-12-15 10:30</td>
+                            <td>设备 #87 上线</td>
+                            <td class="status-online">成功</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-15 09:15</td>
+                            <td>数据采集完成</td>
+                            <td class="status-online">成功</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-14 18:45</td>
+                            <td>设备 #45 离线</td>
+                            <td class="status-offline">警告</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-14 15:20</td>
+                            <td>网络维护完成</td>
+                            <td class="status-online">成功</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 设备总览 -->
+        <div class="page" id="devices">
+            <h1>设备总览</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>设备状态分布</h3>
+                    <div class="chart-container">
+                        <canvas id="deviceStatusChart"></canvas>
+                    </div>
+                    <button class="button" onclick="showModal('deviceStatusModal')">查看详情</button>
+                </div>
+                
+                <div class="card">
+                    <h3>设备类型分布</h3>
+                    <div class="chart-container">
+                        <canvas id="deviceTypeChart"></canvas>
+                    </div>
+                    <button class="button" onclick="showModal('deviceTypeModal')">查看详情</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>设备列表</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>设备ID</th>
+                            <th>设备名称</th>
+                            <th>类型</th>
+                            <th>状态</th>
+                            <th>位置</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>DEV-001</td>
+                            <td>温度传感器</td>
+                            <td>传感器</td>
+                            <td class="status-online">在线</td>
+                            <td>区域A</td>
+                            <td><button class="button" onclick="showModal('deviceDetailModal', 'DEV-001')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>DEV-002</td>
+                            <td>湿度传感器</td>
+                            <td>传感器</td>
+                            <td class="status-online">在线</td>
+                            <td>区域A</td>
+                            <td><button class="button" onclick="showModal('deviceDetailModal', 'DEV-002')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>DEV-003</td>
+                            <td>压力传感器</td>
+                            <td>传感器</td>
+                            <td class="status-offline">离线</td>
+                            <td>区域B</td>
+                            <td><button class="button" onclick="showModal('deviceDetailModal', 'DEV-003')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>DEV-004</td>
+                            <td>流量传感器</td>
+                            <td>传感器</td>
+                            <td class="status-online">在线</td>
+                            <td>区域C</td>
+                            <td><button class="button" onclick="showModal('deviceDetailModal', 'DEV-004')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>DEV-005</td>
+                            <td>网关设备</td>
+                            <td>网关</td>
+                            <td class="status-online">在线</td>
+                            <td>区域A</td>
+                            <td><button class="button" onclick="showModal('deviceDetailModal', 'DEV-005')">详情</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="button button-primary" onclick="showModal('addDeviceModal')">添加设备</button>
+            </div>
+        </div>
+        
+        <!-- 数据采集 -->
+        <div class="page" id="data">
+            <h1>数据采集</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>实时数据</h3>
+                    <div class="chart-container">
+                        <canvas id="realtimeDataChart"></canvas>
+                    </div>
+                    <button class="button" onclick="showModal('realtimeDataModal')">查看实时数据</button>
+                </div>
+                
+                <div class="card">
+                    <h3>数据采集配置</h3>
+                    <form>
+                        <div class="form-group">
+                            <label>采集频率</label>
+                            <select>
+                                <option>1秒</option>
+                                <option>5秒</option>
+                                <option>10秒</option>
+                                <option>30秒</option>
+                                <option>1分钟</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>数据存储时间</label>
+                            <select>
+                                <option>7天</option>
+                                <option>30天</option>
+                                <option>90天</option>
+                                <option>180天</option>
+                                <option>365天</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>采集点</label>
+                            <select multiple>
+                                <option selected>温度</option>
+                                <option selected>湿度</option>
+                                <option selected>压力</option>
+                                <option>流量</option>
+                                <option>电压</option>
+                            </select>
+                        </div>
+                        <button type="button" class="button button-primary" onclick="showModal('saveConfigModal')">保存配置</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>历史数据</h3>
+                <div class="grid-2">
+                    <div>
+                        <form>
+                            <div class="form-group">
+                                <label>开始时间</label>
+                                <input type="datetime-local" value="2025-12-14T00:00">
+                            </div>
+                            <div class="form-group">
+                                <label>结束时间</label>
+                                <input type="datetime-local" value="2025-12-15T23:59">
+                            </div>
+                            <div class="form-group">
+                                <label>设备</label>
+                                <select>
+                                    <option>全部设备</option>
+                                    <option>DEV-001</option>
+                                    <option>DEV-002</option>
+                                    <option>DEV-003</option>
+                                    <option>DEV-004</option>
+                                </select>
+                            </div>
+                            <button type="button" class="button" onclick="showModal('historyDataModal')">查询</button>
+                        </form>
+                    </div>
+                    <div>
+                        <div class="chart-container">
+                            <canvas id="historyDataChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 网络监控 -->
+        <div class="page" id="network">
+            <h1>网络监控</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>网络状态</h3>
+                    <div class="chart-container">
+                        <canvas id="networkStatusChart"></canvas>
+                    </div>
+                    <button class="button" onclick="showModal('networkStatusModal')">查看详情</button>
+                </div>
+                
+                <div class="card">
+                    <h3>链路质量</h3>
+                    <div class="chart-container">
+                        <canvas id="linkQualityChart"></canvas>
+                    </div>
+                    <button class="button" onclick="showModal('linkQualityModal')">查看详情</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>网络节点</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>节点ID</th>
+                            <th>名称</th>
+                            <th>连接状态</th>
+                            <th>信号强度</th>
+                            <th>延迟</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>NODE-001</td>
+                            <td>网关A</td>
+                            <td class="status-online">在线</td>
+                            <td>-55 dBm</td>
+                            <td>12 ms</td>
+                            <td><button class="button" onclick="showModal('nodeDetailModal', 'NODE-001')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>NODE-002</td>
+                            <td>网关B</td>
+                            <td class="status-online">在线</td>
+                            <td>-62 dBm</td>
+                            <td>15 ms</td>
+                            <td><button class="button" onclick="showModal('nodeDetailModal', 'NODE-002')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>NODE-003</td>
+                            <td>网关C</td>
+                            <td class="status-offline">离线</td>
+                            <td>-</td>
+                            <td>-</td>
+                            <td><button class="button" onclick="showModal('nodeDetailModal', 'NODE-003')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>NODE-004</td>
+                            <td>网关D</td>
+                            <td class="status-online">在线</td>
+                            <td>-48 dBm</td>
+                            <td>10 ms</td>
+                            <td><button class="button" onclick="showModal('nodeDetailModal', 'NODE-004')">详情</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 节点管理 -->
+        <div class="page" id="nodes">
+            <h1>节点管理</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>节点分组</h3>
+                    <ul style="list-style: none; margin-top: 1rem;">
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">group</span> 生产区域 (24)</li>
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">group</span> 仓储区域 (18)</li>
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">group</span> 办公区域 (12)</li>
+                        <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">group</span> 外部区域 (8)</li>
+                    </ul>
+                    <button class="button" onclick="showModal('addGroupModal')">添加分组</button>
+                </div>
+                
+                <div class="card">
+                    <h3>节点统计</h3>
+                    <div class="chart-container">
+                        <canvas id="nodeStatsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>节点列表</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>节点ID</th>
+                            <th>名称</th>
+                            <th>分组</th>
+                            <th>类型</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>NODE-001</td>
+                            <td>温度节点A</td>
+                            <td>生产区域</td>
+                            <td>传感器</td>
+                            <td class="status-online">在线</td>
+                            <td>
+                                <button class="button" onclick="showModal('editNodeModal', 'NODE-001')">编辑</button>
+                                <button class="button button-danger" onclick="showModal('deleteNodeModal', 'NODE-001')">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>NODE-002</td>
+                            <td>湿度节点B</td>
+                            <td>生产区域</td>
+                            <td>传感器</td>
+                            <td class="status-online">在线</td>
+                            <td>
+                                <button class="button" onclick="showModal('editNodeModal', 'NODE-002')">编辑</button>
+                                <button class="button button-danger" onclick="showModal('deleteNodeModal', 'NODE-002')">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>NODE-003</td>
+                            <td>压力节点C</td>
+                            <td>仓储区域</td>
+                            <td>传感器</td>
+                            <td class="status-offline">离线</td>
+                            <td>
+                                <button class="button" onclick="showModal('editNodeModal', 'NODE-003')">编辑</button>
+                                <button class="button button-danger" onclick="showModal('deleteNodeModal', 'NODE-003')">删除</button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>NODE-004</td>
+                            <td>网关节点D</td>
+                            <td>办公区域</td>
+                            <td>网关</td>
+                            <td class="status-online">在线</td>
+                            <td>
+                                <button class="button" onclick="showModal('editNodeModal', 'NODE-004')">编辑</button>
+                                <button class="button button-danger" onclick="showModal('deleteNodeModal', 'NODE-004')">删除</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <button class="button button-primary" onclick="showModal('addNodeModal')">添加节点</button>
+            </div>
+        </div>
+        
+        <!-- 日志记录 -->
+        <div class="page" id="logs">
+            <h1>日志记录</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>日志类型分布</h3>
+                    <div class="chart-container">
+                        <canvas id="logTypeChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3>日志级别分布</h3>
+                    <div class="chart-container">
+                        <canvas id="logLevelChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>日志查询</h3>
+                <form>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>开始时间</label>
+                            <input type="datetime-local" value="2025-12-14T00:00">
+                        </div>
+                        <div class="form-group">
+                            <label>结束时间</label>
+                            <input type="datetime-local" value="2025-12-15T23:59">
+                        </div>
+                        <div class="form-group">
+                            <label>日志类型</label>
+                            <select>
+                                <option>全部</option>
+                                <option>设备日志</option>
+                                <option>网络日志</option>
+                                <option>系统日志</option>
+                                <option>数据日志</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>日志级别</label>
+                            <select>
+                                <option>全部</option>
+                                <option>信息</option>
+                                <option>警告</option>
+                                <option>错误</option>
+                                <option>严重</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="button" onclick="showModal('logSearchModal')">查询</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3>日志列表</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>时间</th>
+                            <th>类型</th>
+                            <th>级别</th>
+                            <th>内容</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-12-15 10:30:45</td>
+                            <td>设备日志</td>
+                            <td class="status-online">信息</td>
+                            <td>设备 #87 上线</td>
+                            <td><button class="button" onclick="showModal('logDetailModal', '2025-12-15 10:30:45')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-15 09:15:22</td>
+                            <td>数据日志</td>
+                            <td class="status-online">信息</td>
+                            <td>数据采集完成</td>
+                            <td><button class="button" onclick="showModal('logDetailModal', '2025-12-15 09:15:22')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-14 18:45:10</td>
+                            <td>设备日志</td>
+                            <td class="status-offline">警告</td>
+                            <td>设备 #45 离线</td>
+                            <td><button class="button" onclick="showModal('logDetailModal', '2025-12-14 18:45:10')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-14 15:20:33</td>
+                            <td>网络日志</td>
+                            <td class="status-online">信息</td>
+                            <td>网络维护完成</td>
+                            <td><button class="button" onclick="showModal('logDetailModal', '2025-12-14 15:20:33')">详情</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-14 10:05:17</td>
+                            <td>系统日志</td>
+                            <td class="status-offline">错误</td>
+                            <td>数据库连接失败</td>
+                            <td><button class="button" onclick="showModal('logDetailModal', '2025-12-14 10:05:17')">详情</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 数据导出 -->
+        <div class="page" id="export">
+            <h1>数据导出</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="card">
+                <h3>导出配置</h3>
+                <form>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>开始时间</label>
+                            <input type="datetime-local" value="2025-12-01T00:00">
+                        </div>
+                        <div class="form-group">
+                            <label>结束时间</label>
+                            <input type="datetime-local" value="2025-12-15T23:59">
+                        </div>
+                        <div class="form-group">
+                            <label>数据类型</label>
+                            <select>
+                                <option>温度数据</option>
+                                <option>湿度数据</option>
+                                <option>压力数据</option>
+                                <option>流量数据</option>
+                                <option>全部数据</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>导出格式</label>
+                            <select>
+                                <option>CSV</option>
+                                <option>Excel</option>
+                                <option>JSON</option>
+                                <option>XML</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>设备</label>
+                            <select multiple>
+                                <option selected>DEV-001</option>
+                                <option selected>DEV-002</option>
+                                <option>DEV-003</option>
+                                <option>DEV-004</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>导出选项</label>
+                            <div>
+                                <input type="checkbox" id="includeHeaders" checked>
+                                <label for="includeHeaders">包含表头</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="includeTimestamps" checked>
+                                <label for="includeTimestamps">包含时间戳</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="includeMetadata">
+                                <label for="includeMetadata">包含元数据</label>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" class="button button-primary" onclick="showModal('exportDataModal')">导出数据</button>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h3>导出历史</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>导出时间</th>
+                            <th>数据类型</th>
+                            <th>格式</th>
+                            <th>文件大小</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-12-14 16:30</td>
+                            <td>温度数据</td>
+                            <td>CSV</td>
+                            <td>1.2 MB</td>
+                            <td class="status-online">完成</td>
+                            <td><button class="button" onclick="showModal('downloadFileModal', '2025-12-14 16:30')">下载</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-13 09:15</td>
+                            <td>全部数据</td>
+                            <td>Excel</td>
+                            <td>5.7 MB</td>
+                            <td class="status-online">完成</td>
+                            <td><button class="button" onclick="showModal('downloadFileModal', '2025-12-13 09:15')">下载</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-12 14:45</td>
+                            <td>湿度数据</td>
+                            <td>JSON</td>
+                            <td>2.3 MB</td>
+                            <td class="status-online">完成</td>
+                            <td><button class="button" onclick="showModal('downloadFileModal', '2025-12-12 14:45')">下载</button></td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-11 11:20</td>
+                            <td>压力数据</td>
+                            <td>CSV</td>
+                            <td>850 KB</td>
+                            <td class="status-online">完成</td>
+                            <td><button class="button" onclick="showModal('downloadFileModal', '2025-12-11 11:20')">下载</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- 个人中心 -->
+        <div class="page" id="profile">
+            <h1>个人中心</h1>
+            <div class="date">2025年12月15日</div>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h3>账号信息</h3>
+                    <form>
+                        <div class="form-group">
+                            <label>用户名</label>
+                            <input type="text" value="admin" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label>邮箱</label>
+                            <input type="email" value="admin@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label>手机号码</label>
+                            <input type="tel" value="138****1234">
+                        </div>
+                        <div class="form-group">
+                            <label>所属部门</label>
+                            <input type="text" value="技术部">
+                        </div>
+                        <button type="button" class="button button-primary" onclick="showModal('saveProfileModal')">保存修改</button>
+                    </form>
+                </div>
+                
+                <div class="card">
+                    <h3>权限设置</h3>
+                    <form>
+                        <div class="form-group">
+                            <label>角色</label>
+                            <select>
+                                <option>管理员</option>
+                                <option>运维人员</option>
+                                <option>查看人员</option>
+                                <option>受限用户</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>权限</label>
+                            <div>
+                                <input type="checkbox" id="permDevices" checked>
+                                <label for="permDevices">设备管理</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="permData" checked>
+                                <label for="permData">数据管理</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="permNetwork" checked>
+                                <label for="permNetwork">网络管理</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="permNodes" checked>
+                                <label for="permNodes">节点管理</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="permLogs" checked>
+                                <label for="permLogs">日志查看</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="permExport" checked>
+                                <label for="permExport">数据导出</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="permUsers" checked>
+                                <label for="permUsers">用户管理</label>
+                            </div>
+                        </div>
+                        <button type="button" class="button button-primary" onclick="showModal('savePermissionsModal')">保存权限</button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h3>平台使用记录</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>登录时间</th>
+                            <th>IP地址</th>
+                            <th>设备</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>2025-12-15 09:00</td>
+                            <td>192.168.1.100</td>
+                            <td>Windows 10 / Chrome</td>
+                            <td>登录</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-14 16:30</td>
+                            <td>192.168.1.100</td>
+                            <td>Windows 10 / Chrome</td>
+                            <td>导出数据</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-14 09:15</td>
+                            <td>192.168.1.100</td>
+                            <td>Windows 10 / Chrome</td>
+                            <td>登录</td>
+                        </tr>
+                        <tr>
+                            <td>2025-12-13 14:45</td>
+                            <td>192.168.1.100</td>
+                            <td>Windows 10 / Chrome</td>
+                            <td>修改设备配置</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+    
+    <div class="float-button left" onclick="showModal('quickActionModal')">
+        <span class="material-icons">add</span>
+    </div>
+    
+    <div class="float-button" onclick="showModal('settingsModal')">
+        <span class="material-icons">settings</span>
+    </div>
+    
+    <script>
+        // 页面切换
+        document.querySelectorAll('nav a, .nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const pageId = this.getAttribute('data-page');
+                
+                // 更新导航状态
+                document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                document.querySelector(`nav a[data-page="${pageId}"]`).classList.add('active');
+                
+                // 更新页面显示
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                document.getElementById(pageId).classList.add('active');
+            });
+        });
+        
+        // 初始化图表
+        function initCharts() {
+            // 系统状态图表
+            new Chart(document.getElementById('systemStatusChart'), {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                    datasets: [{
+                        label: '在线设备数',
+                        data: [120, 118, 125, 128, 126, 128],
+                        borderColor: '#5a8278',
+                        backgroundColor: 'rgba(90, 130, 120, 0.1)',
+                        tension: 0.1
+                    }, {
+                        label: '数据采集量',
+                        data: [1200, 1100, 1500, 1800, 1600, 1700],
+                        borderColor: '#2d5a82',
+                        backgroundColor: 'rgba(45, 90, 130, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 设备状态图表
+            new Chart(document.getElementById('deviceStatusChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['在线', '离线', '故障'],
+                    datasets: [{
+                        data: [128, 25, 3],
+                        backgroundColor: ['#5a8278', '#a53c32', '#3c4146']
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 设备类型图表
+            new Chart(document.getElementById('deviceTypeChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['温度传感器', '湿度传感器', '压力传感器', '流量传感器', '网关'],
+                    datasets: [{
+                        data: [45, 35, 25, 20, 31],
+                        backgroundColor: ['#142846', '#2d5a82', '#3c4146', '#5a8278', '#a53c32']
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 实时数据图表
+            new Chart(document.getElementById('realtimeDataChart'), {
+                type: 'line',
+                data: {
+                    labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30'],
+                    datasets: [{
+                        label: '温度 (°C)',
+                        data: [25.2, 25.5, 25.8, 26.0, 25.9, 26.1, 26.3],
+                        borderColor: '#142846',
+                        tension: 0.1
+                    }, {
+                        label: '湿度 (%)',
+                        data: [45, 46, 47, 48, 47, 46, 45],
+                        borderColor: '#2d5a82',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 历史数据图表
+            new Chart(document.getElementById('historyDataChart'), {
+                type: 'line',
+                data: {
+                    labels: ['12-10', '12-11', '12-12', '12-13', '12-14', '12-15'],
+                    datasets: [{
+                        label: '温度 (°C)',
+                        data: [24.5, 24.8, 25.2, 25.5, 25.8, 26.3],
+                        borderColor: '#142846',
+                        tension: 0.1
+                    }, {
+                        label: '湿度 (%)',
+                        data: [42, 43, 45, 46, 47, 45],
+                        borderColor: '#2d5a82',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 网络状态图表
+            new Chart(document.getElementById('networkStatusChart'), {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'],
+                    datasets: [{
+                        label: '网络连通率 (%)',
+                        data: [98.5, 98.2, 98.8, 99.0, 98.7, 98.2],
+                        borderColor: '#5a8278',
+                        backgroundColor: 'rgba(90, 130, 120, 0.1)',
+                        tension: 0.1
+                    }, {
+                        label: '网络延迟 (ms)',
+                        data: [15, 18, 12, 10, 13, 16],
+                        borderColor: '#2d5a82',
+                        backgroundColor: 'rgba(45, 90, 130, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 链路质量图表
+            new Chart(document.getElementById('linkQualityChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['链路1', '链路2', '链路3', '链路4', '链路5'],
+                    datasets: [{
+                        label: '信号强度 (dBm)',
+                        data: [-55, -62, -48, -58, -65],
+                        backgroundColor: '#2d5a82'
+                    }, {
+                        label: '丢包率 (%)',
+                        data: [0.1, 0.2, 0.0, 0.1, 0.3],
+                        backgroundColor: '#5a8278'
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 节点统计图表
+            new Chart(document.getElementById('nodeStatsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['生产区域', '仓储区域', '办公区域', '外部区域'],
+                    datasets: [{
+                        label: '节点数量',
+                        data: [24, 18, 12, 8],
+                        backgroundColor: '#142846'
+                    }, {
+                        label: '在线节点',
+                        data: [22, 17, 12, 7],
+                        backgroundColor: '#5a8278'
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 日志类型图表
+            new Chart(document.getElementById('logTypeChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['设备日志', '网络日志', '系统日志', '数据日志'],
+                    datasets: [{
+                        data: [45, 25, 15, 15],
+                        backgroundColor: ['#142846', '#2d5a82', '#3c4146', '#5a8278']
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+            
+            // 日志级别图表
+            new Chart(document.getElementById('logLevelChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['信息', '警告', '错误', '严重'],
+                    datasets: [{
+                        data: [60, 25, 10, 5],
+                        backgroundColor: ['#5a8278', '#3c4146', '#a53c32', '#852c22']
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    maintainAspectRatio: true
+                }
+            });
+        }
+        
+        // 显示模态框
+        function showModal(modalId, data) {
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            
+            let modalContent = '';
+            
+            switch(modalId) {
+                case 'quickAccessModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>快速访问</h3>
+                            <ul style="list-style: none; margin: 1rem 0;">
+                                <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">devices</span> <a href="#" data-page="devices" class="nav-link">设备管理</a></li>
+                                <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">data_array</span> <a href="#" data-page="data" class="nav-link">数据查看</a></li>
+                                <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">settings</span> <a href="#" data-page="nodes" class="nav-link">节点配置</a></li>
+                                <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">download</span> <a href="#" data-page="export" class="nav-link">数据导出</a></li>
+                                <li style="margin-bottom: 0.5rem;"><span class="icon material-icons">history</span> <a href="#" data-page="logs" class="nav-link">查看日志</a></li>
+                            </ul>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'deviceStatusModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>设备状态详情</h3>
+                            <div class="grid-2">
+                                <div>
+                                    <h4>在线设备 (128)</h4>
+                                    <p>正常运行中</p>
+                                </div>
+                                <div>
+                                    <h4>离线设备 (25)</h4>
+                                    <p>可能需要检查</p>
+                                </div>
+                                <div>
+                                    <h4>故障设备 (3)</h4>
+                                    <p>需要立即处理</p>
+                                </div>
+                                <div>
+                                    <h4>总设备数 (156)</h4>
+                                    <p>整体运行良好</p>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'deviceTypeModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>设备类型详情</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>设备类型</th>
+                                        <th>数量</th>
+                                        <th>在线率</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>温度传感器</td>
+                                        <td>45</td>
+                                        <td>95.6%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>湿度传感器</td>
+                                        <td>35</td>
+                                        <td>97.1%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>压力传感器</td>
+                                        <td>25</td>
+                                        <td>92.0%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>流量传感器</td>
+                                        <td>20</td>
+                                        <td>95.0%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>网关</td>
+                                        <td>31</td>
+                                        <td>96.8%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'deviceDetailModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>设备详情 - ${data}</h3>
+                            <div class="grid-2">
+                                <div>
+                                    <p><strong>设备名称:</strong> ${data === 'DEV-001' ? '温度传感器' : data === 'DEV-002' ? '湿度传感器' : data === 'DEV-003' ? '压力传感器' : data === 'DEV-004' ? '流量传感器' : '网关设备'}</p>
+                                    <p><strong>设备类型:</strong> ${data === 'DEV-005' ? '网关' : '传感器'}</p>
+                                    <p><strong>设备状态:</strong> <span class="${data === 'DEV-003' ? 'status-offline' : 'status-online'}">${data === 'DEV-003' ? '离线' : '在线'}</span></p>
+                                    <p><strong>位置:</strong> ${data === 'DEV-001' || data === 'DEV-002' || data === 'DEV-005' ? '区域A' : data === 'DEV-003' ? '区域B' : '区域C'}</p>
+                                    <p><strong>IP地址:</strong> 192.168.1.${data.split('-')[1]}</p>
+                                    <p><strong>MAC地址:</strong> 00:1B:44:11:3A:${data.split('-')[1].padStart(2, '0')}</p>
+                                </div>
+                                <div>
+                                    <h4>最近数据</h4>
+                                    <div class="chart-container" style="height: 200px;">
+                                        <canvas id="deviceDetailChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('设备配置已更新')">更新配置</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'addDeviceModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>添加设备</h3>
+                            <form>
+                                <div class="form-group">
+                                    <label>设备名称</label>
+                                    <input type="text" placeholder="输入设备名称">
+                                </div>
+                                <div class="form-group">
+                                    <label>设备类型</label>
+                                    <select>
+                                        <option>温度传感器</option>
+                                        <option>湿度传感器</option>
+                                        <option>压力传感器</option>
+                                        <option>流量传感器</option>
+                                        <option>网关</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>位置</label>
+                                    <select>
+                                        <option>区域A</option>
+                                        <option>区域B</option>
+                                        <option>区域C</option>
+                                        <option>区域D</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>IP地址</label>
+                                    <input type="text" placeholder="输入IP地址">
+                                </div>
+                                <div class="form-group">
+                                    <label>MAC地址</label>
+                                    <input type="text" placeholder="输入MAC地址">
+                                </div>
+                            </form>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('设备添加成功')">添加</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'realtimeDataModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>实时数据</h3>
+                            <div class="chart-container">
+                                <canvas id="realtimeModalChart"></canvas>
+                            </div>
+                            <div class="grid-2">
+                                <div>
+                                    <h4>温度</h4>
+                                    <p>当前值: 26.3 °C</p>
+                                    <p>最大值: 27.5 °C</p>
+                                    <p>最小值: 24.8 °C</p>
+                                </div>
+                                <div>
+                                    <h4>湿度</h4>
+                                    <p>当前值: 45%</p>
+                                    <p>最大值: 48%</p>
+                                    <p>最小值: 42%</p>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'saveConfigModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>保存配置</h3>
+                            <p>配置已成功保存</p>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">确定</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'historyDataModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>历史数据查询结果</h3>
+                            <div class="chart-container">
+                                <canvas id="historyModalChart"></canvas>
+                            </div>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>温度 (°C)</th>
+                                        <th>湿度 (%)</th>
+                                        <th>压力 (kPa)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2025-12-14 00:00</td>
+                                        <td>25.2</td>
+                                        <td>45</td>
+                                        <td>101.3</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-12-14 06:00</td>
+                                        <td>25.5</td>
+                                        <td>46</td>
+                                        <td>101.2</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-12-14 12:00</td>
+                                        <td>25.8</td>
+                                        <td>47</td>
+                                        <td>101.1</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-12-14 18:00</td>
+                                        <td>25.9</td>
+                                        <td>48</td>
+                                        <td>101.0</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-12-15 00:00</td>
+                                        <td>26.1</td>
+                                        <td>46</td>
+                                        <td>101.2</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-12-15 06:00</td>
+                                        <td>26.3</td>
+                                        <td>45</td>
+                                        <td>101.3</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('数据已导出')">导出数据</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'networkStatusModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>网络状态详情</h3>
+                            <div class="grid-2">
+                                <div>
+                                    <h4>网络连通率</h4>
+                                    <p>当前: 98.2%</p>
+                                    <p>今日平均: 98.5%</p>
+                                    <p>昨日平均: 98.3%</p>
+                                </div>
+                                <div>
+                                    <h4>网络延迟</h4>
+                                    <p>当前: 12 ms</p>
+                                    <p>今日平均: 15 ms</p>
+                                    <p>昨日平均: 14 ms</p>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'linkQualityModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>链路质量详情</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>链路</th>
+                                        <th>信号强度</th>
+                                        <th>延迟</th>
+                                        <th>丢包率</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>链路1</td>
+                                        <td>-55 dBm</td>
+                                        <td>12 ms</td>
+                                        <td>0.1%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>链路2</td>
+                                        <td>-62 dBm</td>
+                                        <td>15 ms</td>
+                                        <td>0.2%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>链路3</td>
+                                        <td>-48 dBm</td>
+                                        <td>10 ms</td>
+                                        <td>0.0%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>链路4</td>
+                                        <td>-58 dBm</td>
+                                        <td>13 ms</td>
+                                        <td>0.1%</td>
+                                    </tr>
+                                    <tr>
+                                        <td>链路5</td>
+                                        <td>-65 dBm</td>
+                                        <td>18 ms</td>
+                                        <td>0.3%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'nodeDetailModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>节点详情 - ${data}</h3>
+                            <div class="grid-2">
+                                <div>
+                                    <p><strong>节点名称:</strong> ${data === 'NODE-001' ? '网关A' : data === 'NODE-002' ? '网关B' : data === 'NODE-003' ? '网关C' : '网关D'}</p>
+                                    <p><strong>连接状态:</strong> <span class="${data === 'NODE-003' ? 'status-offline' : 'status-online'}">${data === 'NODE-003' ? '离线' : '在线'}</span></p>
+                                    <p><strong>信号强度:</strong> ${data === 'NODE-003' ? '-' : data === 'NODE-001' ? '-55 dBm' : data === 'NODE-002' ? '-62 dBm' : '-48 dBm'}</p>
+                                    <p><strong>延迟:</strong> ${data === 'NODE-003' ? '-' : data === 'NODE-001' ? '12 ms' : data === 'NODE-002' ? '15 ms' : '10 ms'}</p>
+                                    <p><strong>IP地址:</strong> 192.168.2.${data.split('-')[1]}</p>
+                                </div>
+                                <div>
+                                    <h4>连接设备</h4>
+                                    <ul style="list-style: none;">
+                                        ${data === 'NODE-001' ? '<li>DEV-001</li><li>DEV-002</li><li>DEV-005</li>' : 
+                                          data === 'NODE-002' ? '<li>DEV-006</li><li>DEV-007</li><li>DEV-008</li>' : 
+                                          data === 'NODE-003' ? '<li>DEV-009</li><li>DEV-010</li>' : 
+                                          '<li>DEV-011</li><li>DEV-012</li><li>DEV-013</li>'}
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('节点配置已更新')">更新配置</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'addGroupModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>添加分组</h3>
+                            <form>
+                                <div class="form-group">
+                                    <label>分组名称</label>
+                                    <input type="text" placeholder="输入分组名称">
+                                </div>
+                                <div class="form-group">
+                                    <label>描述</label>
+                                    <textarea placeholder="输入分组描述"></textarea>
+                                </div>
+                            </form>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('分组添加成功')">添加</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'addNodeModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>添加节点</h3>
+                            <form>
+                                <div class="form-group">
+                                    <label>节点名称</label>
+                                    <input type="text" placeholder="输入节点名称">
+                                </div>
+                                <div class="form-group">
+                                    <label>节点类型</label>
+                                    <select>
+                                        <option>传感器</option>
+                                        <option>网关</option>
+                                        <option>控制器</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>分组</label>
+                                    <select>
+                                        <option>生产区域</option>
+                                        <option>仓储区域</option>
+                                        <option>办公区域</option>
+                                        <option>外部区域</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>IP地址</label>
+                                    <input type="text" placeholder="输入IP地址">
+                                </div>
+                            </form>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('节点添加成功')">添加</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'editNodeModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>编辑节点 - ${data}</h3>
+                            <form>
+                                <div class="form-group">
+                                    <label>节点名称</label>
+                                    <input type="text" value="${data === 'NODE-001' ? '温度节点A' : data === 'NODE-002' ? '湿度节点B' : data === 'NODE-003' ? '压力节点C' : '网关节点D'}">
+                                </div>
+                                <div class="form-group">
+                                    <label>分组</label>
+                                    <select>
+                                        <option ${data === 'NODE-001' || data === 'NODE-002' ? 'selected' : ''}>生产区域</option>
+                                        <option ${data === 'NODE-003' ? 'selected' : ''}>仓储区域</option>
+                                        <option ${data === 'NODE-004' ? 'selected' : ''}>办公区域</option>
+                                        <option>外部区域</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>IP地址</label>
+                                    <input type="text" value="192.168.2.${data.split('-')[1]}">
+                                </div>
+                            </form>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('节点已更新')">保存</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'deleteNodeModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>删除节点</h3>
+                            <p>确定要删除节点 ${data} 吗？此操作不可恢复。</p>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="button button-danger" onclick="this.closest('.modal-overlay').remove(); alert('节点已删除')">删除</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'logSearchModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>日志查询结果</h3>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>时间</th>
+                                        <th>类型</th>
+                                        <th>级别</th>
+                                        <th>内容</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>2025-12-15 10:30:45</td>
+                                        <td>设备日志</td>
+                                        <td class="status-online">信息</td>
+                                        <td>设备 #87 上线</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-12-15 09:15:22</td>
+                                        <td>数据日志</td>
+                                        <td class="status-online">信息</td>
+                                        <td>数据采集完成</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2025-12-14 18:45:10</td>
+                                        <td>设备日志</td>
+                                        <td class="status-offline">警告</td>
+                                        <td>设备 #45 离线</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'logDetailModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>日志详情 - ${data}</h3>
+                            <p><strong>时间:</strong> ${data}</p>
+                            <p><strong>类型:</strong> ${data.includes('10:30:45') ? '设备日志' : data.includes('09:15:22') ? '数据日志' : data.includes('18:45:10') ? '设备日志' : data.includes('15:20:33') ? '网络日志' : '系统日志'}</p>
+                            <p><strong>级别:</strong> ${data.includes('10:05:17') ? '错误' : data.includes('18:45:10') ? '警告' : '信息'}</p>
+                            <p><strong>内容:</strong> ${data.includes('10:30:45') ? '设备 #87 上线' : data.includes('09:15:22') ? '数据采集完成' : data.includes('18:45:10') ? '设备 #45 离线' : data.includes('15:20:33') ? '网络维护完成' : '数据库连接失败'}</p>
+                            <p><strong>详细信息:</strong> ${data.includes('10:05:17') ? '无法连接到数据库服务器，错误代码: 1045' : '无详细信息'}</p>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'exportDataModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>导出数据</h3>
+                            <p>数据导出正在进行中，请稍候...</p>
+                            <div style="width: 100%; height: 20px; background-color: #e1e6eb; margin: 1rem 0;">
+                                <div style="width: 75%; height: 100%; background-color: #5a8278;"></div>
+                            </div>
+                            <p>预计剩余时间: 15秒</p>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'downloadFileModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>下载文件</h3>
+                            <p>文件: ${data} 数据导出</p>
+                            <p>大小: ${data.includes('16:30') ? '1.2 MB' : data.includes('09:15') ? '5.7 MB' : data.includes('14:45') ? '2.3 MB' : '850 KB'}</p>
+                            <p>格式: ${data.includes('16:30') || data.includes('11:20') ? 'CSV' : data.includes('09:15') ? 'Excel' : 'JSON'}</p>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('文件已开始下载')">下载</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'saveProfileModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>保存个人信息</h3>
+                            <p>个人信息已成功保存</p>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">确定</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'savePermissionsModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>保存权限设置</h3>
+                            <p>权限设置已成功保存</p>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">确定</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'quickActionModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>快速操作</h3>
+                            <div class="grid-2">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove(); document.querySelector('nav a[data-page="devices"]').click()">
+                                    <span class="material-icons">devices</span> 设备管理
+                                </button>
+                                <button class="button" onclick="this.closest('.modal-overlay').remove(); document.querySelector('nav a[data-page="data"]').click()">
+                                    <span class="material-icons">data_array</span> 数据查看
+                                </button>
+                                <button class="button" onclick="this.closest('.modal-overlay').remove(); document.querySelector('nav a[data-page="nodes"]').click()">
+                                    <span class="material-icons">settings</span> 节点配置
+                                </button>
+                                <button class="button" onclick="this.closest('.modal-overlay').remove(); document.querySelector('nav a[data-page="export"]').click()">
+                                    <span class="material-icons">download</span> 数据导出
+                                </button>
+                            </div>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">关闭</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                
+                case 'settingsModal':
+                    modalContent = `
+                        <div class="modal-content">
+                            <h3>系统设置</h3>
+                            <form>
+                                <div class="form-group">
+                                    <label>语言</label>
+                                    <select>
+                                        <option selected>中文</option>
+                                        <option>English</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>主题</label>
+                                    <select>
+                                        <option selected>默认</option>
+                                        <option>深色</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>通知设置</label>
+                                    <div>
+                                        <input type="checkbox" id="notifyDevices" checked>
+                                        <label for="notifyDevices">设备状态通知</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="notifyNetwork" checked>
+                                        <label for="notifyNetwork">网络状态通知</label>
+                                    </div>
+                                    <div>
+                                        <input type="checkbox" id="notifySystem" checked>
+                                        <label for="notifySystem">系统通知</label>
+                                    </div>
+                                </div>
+                            </form>
+                            <div class="modal-actions">
+                                <button class="button" onclick="this.closest('.modal-overlay').remove()">取消</button>
+                                <button class="button button-primary" onclick="this.closest('.modal-overlay').remove(); alert('设置已保存')">保存</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            modal.innerHTML = modalContent;
+            document.body.appendChild(modal);
+            
+            // 初始化模态框中的图表
+            if (modalId === 'deviceDetailModal') {
+                setTimeout(() => {
+                    new Chart(document.getElementById('deviceDetailChart'), {
+                        type: 'line',
+                        data: {
+                            labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30'],
+                            datasets: [{
+                                label: '传感器数据',
+                                data: [25.2, 25.5, 25.8, 26.0, 25.9, 26.1, 26.3],
+                                borderColor: '#5a8278',
+                                tension: 0.1
+                            }]
+                        },
+                        options: {
+                            responsive: false,
+                            maintainAspectRatio: true
+                        }
+                    });
+                }, 100);
+            }
+            
+            if (modalId === 'realtimeDataModal') {
+                setTimeout(() => {
+                    new Chart(document.getElementById('realtimeModalChart'), {
+                        type: 'line',
+                        data: {
+                            labels: ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30'],
+                            datasets: [{
+                                label: '温度 (°C)',
+                                data: [25.2, 25.5, 25.8, 26.0, 25.9, 26.1, 26.3],
+                                borderColor: '#142846',
+                                tension: 0.1
+                            }, {
+                                label: '湿度 (%)',
+                                data: [45, 46, 47, 48, 47, 46, 45],
+                                borderColor: '#2d5a82',
+                                tension: 0.1
+                            }]
+                        },
+                        options: {
+                            responsive: false,
+                            maintainAspectRatio: true
+                        }
+                    });
+                }, 100);
+            }
+            
+            if (modalId === 'historyDataModal') {
+                setTimeout(() => {
+                    new Chart(document.getElementById('historyModalChart'), {
+                        type: 'line',
+                        data: {
+                            labels: ['12-14 00:00', '12-14 06:00', '12-14 12:00', '12-14 18:00', '12-15 00:00', '12-15 06:00'],
+                            datasets: [{
+                                label: '温度 (°C)',
+                                data: [25.2, 25.5, 25.8, 25.9, 26.1, 26.3],
+                                borderColor: '#142846',
+                                tension: 0.1
+                            }, {
+                                label: '湿度 (%)',
+                                data: [45, 46, 47, 48, 46, 45],
+                                borderColor: '#2d5a82',
+                                tension: 0.1
+                            }, {
+                                label: '压力 (kPa)',
+                                data: [101.3, 101.2, 101.1, 101.0, 101.2, 101.3],
+                                borderColor: '#5a8278',
+                                tension: 0.1
+                            }]
+                        },
+                        options: {
+                            responsive: false,
+                            maintainAspectRatio: true
+                        }
+                    });
+                }, 100);
+            }
+        }
+        
+        // 页面加载完成后初始化图表
+        window.addEventListener('DOMContentLoaded', initCharts);
+    </script>
+</body>
+</html>
